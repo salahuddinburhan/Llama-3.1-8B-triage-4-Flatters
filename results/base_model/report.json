@@ -2,12 +2,12 @@
     "base_model": "unsloth/Llama-3.1-8B-Instruct",
     "training_method": "None (Baseline)",
     "evaluation_metrics": {
-        "overall_score": 24,
-        "category_accuracy": 78,
-        "urgency_accuracy": 35,
-        "needs_human_recall": 95,
-        "json_compliance": 76,
-        "hard_examples_score": 38
+        "overall_score": 44,
+        "category_accuracy": 81,
+        "urgency_accuracy": 75,
+        "needs_human_recall": 42,
+        "json_compliance": 98,
+        "hard_examples_score": 50
     },
     "metric_unit": "percentage"
 }

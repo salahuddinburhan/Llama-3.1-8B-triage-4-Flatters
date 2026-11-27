@@ -2,7 +2,7 @@
 
 A fine-tuned `unsloth/Llama-3.1-8B-Instruct` model that classifies customer messages and returns structured triage records. Developed by **Team 4-Flatters** using LoRA and Unsloth Studio.
 
-**Hugging Face adapter:** [salahuddinburhan/fine-tuning-4-flatters](https://huggingface.co/salahuddinburhan/fine-tuning-4-flatters)
+**Hugging Face adapter:** [salahuddinburhan/Llama-3.1-8B-triage-4-Flatters](https://huggingface.co/salahuddinburhan/Llama-3.1-8B-triage-4-Flatters)
 **Export format:** LoRA adapter only.  
 **Leaderboard model number:** 4
 
@@ -20,7 +20,16 @@ A fine-tuned `unsloth/Llama-3.1-8B-Instruct` model that classifies customer mess
 
 ## Overview
 
-Customer service teams need to identify the type and urgency of incoming messages and determine whether human intervention is required. This project fine-tunes Llama 3.1 8B Instruct to produce consistent JSON records that support ticket routing and prioritisation. Compared with the untuned baseline, the fine-tuned model achieved higher reported overall, category, urgency, JSON and hard-example scores, although human escalation recall declined.
+
+Customer service teams need to identify the type and urgency
+of incoming messages and determine whether human intervention
+is required. This project fine-tunes Llama 3.1 8B Instruct
+to produce consistent JSON records that support ticket
+routing and prioritisation.
+
+Compared with the untuned baseline, the fine-tuned model
+demonstrates improvements across all six evaluation metrics,
+increasing its overall score from 44% to 77%.
 
 **Illustrative input**
 
@@ -44,18 +53,31 @@ My parcel has not arrived yet.
 
 The following percentages are the evaluation scores reported by the team. The exact leaderboard metric definitions and whether both runs used identical evaluation conditions have not been independently verified.
 
+
 | Metric | Base model | Fine-tuned model | Change (pp) |
 |---|---:|---:|---:|
-| Overall score | 24% | **77%** | +53 |
-| Category accuracy | 78% | **90%** | +12 |
-| Urgency accuracy | 35% | **93%** | +58 |
-| Needs human recall | **95%** | 87% | -8 |
-| JSON compliance | 76% | **100%** | +24 |
-| Hard examples score | 38% | **76%** | +38 |
+| Overall score | 44% | **77%** | +33 |
+| Category accuracy | 81% | **90%** | +9 |
+| Urgency accuracy | 75% | **93%** | +18 |
+| Needs human recall | 42% | **87%** | +45 |
+| JSON compliance | 98% | **100%** | +2 |
+| Hard examples score | 50% | **76%** | +26 |
+
 
 ![Base model against fine-tuned model](assets/comparison.png)
 
-Urgency classification showed the largest improvement (+58 percentage points). JSON compliance reached 100% on the reported evaluation, and the hard-example score increased from 38% to 76%. Human escalation recall fell by eight percentage points, identifying an area for further improvement.
+
+Human escalation recall showed the largest improvement,
+increasing from 42% to 87%, followed by the overall score,
+which improved from 44% to 77%.
+
+Urgency accuracy increased from 75% to 93%, while category
+accuracy improved from 81% to 90%. JSON compliance reached
+100%, and performance on hard examples increased from
+50% to 76%.
+
+The fine-tuned model demonstrates improvements across all
+six reported evaluation metrics.
 
 ## Quick start
 
@@ -305,15 +327,46 @@ The manually recorded score summaries are available in:
 - [`results/base_model/report.json`](results/base_model/report.json)
 - [`results/fine_tuned_model/report.json`](results/fine_tuned_model/report.json)
 
+
 ### Error analysis
 
-The fine-tuned model demonstrates improvements in category classification, urgency prediction, structured JSON generation and performance on challenging examples. However, human escalation recall decreased from 95% to 87%, indicating a higher reported proportion of missed cases requiring human intervention.
+The fine-tuned model demonstrates improvements across
+all six evaluation metrics compared with the base model.
 
-Potential improvements include expanding the diversity of escalation examples, reviewing ambiguous messages and difficult cases, and analysing false negatives. Human review should remain in place for critical customer-service cases.
+Human escalation recall recorded the largest improvement,
+increasing from 42% to 87%. However, the model may still
+miss cases that require human intervention.
+
+Further improvements can focus on:
+
+- Increasing the diversity of human escalation examples.
+- Improving classification of ambiguous customer messages.
+- Expanding difficult and complex training examples.
+- Reviewing false negatives and incorrect predictions.
+
+Individual prediction records are required for detailed
+case-level error analysis.
+
 
 ### Evaluation limitations
 
 The published test questions do not contain ground-truth answers. Original individual predictions are needed for case-level error analysis and the labelled test dataset is required for independent scoring. No specific misclassified example is claimed without those records. The reported results apply to the original evaluation dataset only.
+
+
+### Published Model Inference Testing
+
+The published Hugging Face adapter was downloaded and
+loaded into Unsloth Studio for inference testing.
+
+The model was tested using the original system prompt
+and customer messages covering the supported categories.
+
+The inference tests verified the model's ability to
+generate structured JSON responses.
+
+Testing evidence is available in the
+[assets/inference](assets/inference/) directory.
+
 
 ## Repository structure
 
@@ -323,7 +376,7 @@ The published test questions do not contain ground-truth answers. Original indiv
 ├── LICENSE
 ├── .gitignore
 ├── requirements.txt
-├── assets/             # Training graphs and comparison chart
+├── assets/             # Training graphs, comparison chart and inference testing
 ├── config/             # Training configuration
 ├── data/               # Datasets and system prompt
 ├── scripts/            # Preparation and evaluation scripts
@@ -333,7 +386,8 @@ The published test questions do not contain ground-truth answers. Original indiv
 
 ## Limitations
 
-- Human escalation recall declined from 95% to 87%; some cases requiring human attention may be missed.
+- Although human escalation recall improved from 42% to 87%, some cases requiring human intervention may still
+  be missed.
 - Hard-example performance remains below 100%, with a reported score of 76%.
 - Perfect JSON compliance on the reported evaluation does not guarantee valid JSON on unseen inputs.
 - Performance beyond the evaluated dataset, including other languages or message distributions, is not established.

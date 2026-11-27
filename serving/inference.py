@@ -2,7 +2,7 @@ from pathlib import Path
 from unsloth import FastLanguageModel
 
 # Hugging Face repository containing the LoRA adapter
-MODEL_ID = "salahuddinburhan/fine-tuning-4-flatters"
+MODEL_ID = "salahuddinburhan/Llama-3.1-8B-triage-4-Flatters"
 
 # Locate the original system prompt
 PROJECT_DIR = Path(__file__).resolve().parent.parent

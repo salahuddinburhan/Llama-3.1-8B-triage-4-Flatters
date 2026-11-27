@@ -6,7 +6,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DATA_DIR = HERE.parent / "data"
 
 system_prompt = (DATA_DIR / "system_prompt.txt").read_text(encoding="utf-8").strip()
-raw_lines = (DATA_DIR / "train.jsonl").read_text(encoding="utf-8").splitlines()
+raw_lines = (DATA_DIR / "train_raw.jsonl").read_text(encoding="utf-8").splitlines()
 
 out_path = DATA_DIR / "train_chat.jsonl"
 raw_count = 0
