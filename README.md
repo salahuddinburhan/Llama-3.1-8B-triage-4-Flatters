@@ -1,12 +1,13 @@
 # Llama 3.1 8B: Customer-Message Triage
 
-A fine-tuned `unsloth/Llama-3.1-8B-Instruct` model that reads customer messages and returns structured triage records. Fine-tuned using LoRA with Unsloth Studio.
+A fine-tuned `unsloth/Llama-3.1-8B-Instruct` model that classifies customer messages and returns structured triage records. Developed by **Team 4-Flatters** using LoRA and Unsloth Studio.
 
-**Hugging Face model:** TODO: insert the full adapter repository link (owner/model-name).  
+**Hugging Face adapter:** [salahuddinburhan/fine-tuning-4-flatters](https://huggingface.co/salahuddinburhan/fine-tuning-4-flatters)
 **Export format:** LoRA adapter only.  
-**Leaderboard model number:** TODO: insert the selected run number.
+**Leaderboard model number:** 4
 
 ## Contents
+
 - [Overview](#overview)
 - [Results](#results)
 - [Quick start](#quick-start)
@@ -19,7 +20,7 @@ A fine-tuned `unsloth/Llama-3.1-8B-Instruct` model that reads customer messages 
 
 ## Overview
 
-Customer service teams need to identify the type and urgency of incoming messages and determine whether human intervention is required. This project fine-tunes Llama 3.1 8B Instruct to produce a consistent JSON triage record that can support ticket routing and prioritisation. Compared with the untuned baseline, the fine-tuned model achieved higher reported overall, category, urgency, JSON and hard-example scores, although human escalation recall declined.
+Customer service teams need to identify the type and urgency of incoming messages and determine whether human intervention is required. This project fine-tunes Llama 3.1 8B Instruct to produce consistent JSON records that support ticket routing and prioritisation. Compared with the untuned baseline, the fine-tuned model achieved higher reported overall, category, urgency, JSON and hard-example scores, although human escalation recall declined.
 
 **Illustrative input**
 
@@ -27,15 +28,13 @@ Customer service teams need to identify the type and urgency of incoming message
 My parcel has not arrived yet.
 ```
 
-**Illustrative output (not a recorded model prediction)**
+**Illustrative output (not a recorded prediction)**
 
 ```json
 {"category": "delivery", "urgency": "medium", "needs_human": false}
 ```
 
-The course task defines the following fields:
-
-| Field | Values |
+| Field | Allowed values |
 |---|---|
 | `category` | delivery, refund_return, product_fault, payment_billing, account_access, general_enquiry |
 | `urgency` | low, medium, high |
@@ -43,106 +42,147 @@ The course task defines the following fields:
 
 ## Results
 
-The following scores were reported by the project team. TODO: confirm that both runs used the same held-out examples, prompt and evaluation settings, and record the number of examples and exact metric definitions. The leaderboard's `score` is reported as overall score; confirm whether it corresponds to the course template's “All three correct” metric.
+The following percentages are the evaluation scores reported by the team. The exact leaderboard metric definitions and whether both runs used identical evaluation conditions have not been independently verified.
 
-| Metric | Base model | Fine-tuned model | Change (percentage points) |
+| Metric | Base model | Fine-tuned model | Change (pp) |
 |---|---:|---:|---:|
 | Overall score | 24% | **77%** | +53 |
 | Category accuracy | 78% | **90%** | +12 |
 | Urgency accuracy | 35% | **93%** | +58 |
-| needs_human recall | **95%** | 87% | -8 |
-| JSON only / compliance | 76% | **100%** | +24 |
+| Needs human recall | **95%** | 87% | -8 |
+| JSON compliance | 76% | **100%** | +24 |
 | Hard examples score | 38% | **76%** | +38 |
 
 ![Base model against fine-tuned model](assets/comparison.png)
 
-Urgency classification recorded the largest improvement, rising from 35% to 93%. JSON compliance reached 100% on the reported evaluation, and the hard-example score increased from 38% to 76%. Human escalation recall decreased by 8 percentage points; improving escalation detection remains an important priority.
+Urgency classification showed the largest improvement (+58 percentage points). JSON compliance reached 100% on the reported evaluation, and the hard-example score increased from 38% to 76%. Human escalation recall fell by eight percentage points, identifying an area for further improvement.
 
 ## Quick start
 
-The published model contains a LoRA adapter, not standalone full model weights. A compatible base model and inference environment are required.
+The published model is a LoRA adapter, not standalone full model weights. A compatible base model and inference environment are required.
 
 ### Python with Unsloth
 
-On a compatible NVIDIA GPU environment, clone this repository and install its dependencies:
+On a compatible NVIDIA GPU environment:
 
 ```bash
-git clone https://github.com/salahuddinburhan/Llama-3.1-8B-triage-4-Flatters
+git clone https://github.com/salahuddinburhan/Llama-3.1-8B-triage-4-Flatters.git
 cd Llama-3.1-8B-triage-4-Flatters
 pip install -r requirements.txt
 ```
 
-If authentication is required for the adapter or base model, obtain the necessary Hugging Face access and authenticate interactively:
+If authentication is required for the adapter or base model, obtain the necessary access and authenticate interactively:
 
 ```bash
 hf auth login
 ```
 
-In `serving/inference.py`, set `MODEL_ID` to the actual Hugging Face adapter repository ID (not the base model ID). Then run:
+Check that `MODEL_ID` in [`serving/inference.py`](serving/inference.py) points to the final Hugging Face adapter repository, then run:
 
 ```bash
 python serving/inference.py
 ```
 
-The script uses the original prompt from `data/system_prompt.txt`, a maximum sequence length of 512, 4-bit loading for inference and greedy decoding (`do_sample=False`). Enter a customer message when prompted. The inference quantisation setting is not evidence of the training quantisation method.
+Enter a customer message when prompted. The script uses [`data/system_prompt.txt`](data/system_prompt.txt), a maximum sequence length of 512, 4-bit loading for inference and greedy decoding (`do_sample=False`). Inference quantisation does not establish the precision used during training.
 
 ### Unsloth Studio
 
 1. Load the published adapter with its compatible base model in the Chat tab.
-2. Use the original system prompt in `data/system_prompt.txt` and temperature 0 where supported.
+2. Use the original system prompt and temperature 0 where supported.
 3. Send a customer message and inspect the JSON response.
 
 ### Requirements
 
-| Option | Hardware | Tested version |
-|---|---|---|
-| Unsloth Python | Compatible NVIDIA GPU; VRAM requirement not yet recorded | TODO: record tested versions |
-| Unsloth Studio | Compatible GPU environment | TODO: record Studio version |
+| Component | Specification |
+|---|---|
+| Base Model | Llama 3.1 8B Instruct |
+| Training Platform | Unsloth Studio |
+| Training GPU | NVIDIA L4 |
+| Available VRAM | 22 GB (reported) |
+| Training Method | LoRA |
+| Model Format | LoRA Adapter |
+| Inference Framework | Unsloth Python / Unsloth Studio |
+| Inference Quantisation | 4-bit |
+| Maximum Sequence Length | 512 tokens |
 
-TODO: independently test the published adapter and these instructions before release. No GGUF, Ollama or vLLM deployment is claimed.
+Python dependencies are provided in `requirements.txt`.
+
+Minimum inference hardware requirements and exact software
+versions have not been independently verified.
 
 ## Dataset
 
-| Split | File | Examples | Source | Languages |
-|---|---|---:|---|---|
-| Train | TODO: actual filename | TODO | TODO | TODO |
-| Evaluation | TODO: actual filename | TODO | TODO | TODO |
-| Test (if separate) | TODO: actual filename or remove row | TODO | TODO | TODO |
+The dataset consists of customer-service messages designed for structured classification by category, urgency and whether human intervention is required.
 
-**Label distribution (training set)**
+| Split | File | Examples |
+|---|---|---:|
+| Training | [`data/train.jsonl`](data/train.jsonl) | 667 |
+| Testing (questions only) | [`data/triage_test_100_questions.jsonl`](data/triage_test_100_questions.jsonl) | 100 |
 
-| Urgency: low | Medium | High | needs_human: true | False |
-|---:|---:|---:|---:|---:|
-| TODO | TODO | TODO | TODO | TODO |
+A separate validation split, language breakdown and the number of team-contributed versus course-provided examples have not been documented.
 
-**Illustrative course data format** (one JSON object per line; verify against the actual files):
+### Category distribution
 
-```json
-{"id": "T001", "message": "...", "category": "delivery", "urgency": "low", "needs_human": false}
-```
+| Category | Examples |
+|---|---:|
+| Delivery | 119 |
+| Product fault | 113 |
+| Refund / return | 112 |
+| Payment / billing | 110 |
+| General enquiry | 107 |
+| Account access | 106 |
+| **Total** | **667** |
 
-- **Collection and labelling:** TODO: describe sources, examples contributed by the team and how labels were checked.
-- **Cleaning:** TODO: describe actual cleaning, duplicate handling and split-overlap checks.
-- **Labelling rules:** TODO: link or describe the actual rules used.
-- **Data licence:** TODO: identify permissions and distinguish course-provided data from team-created or third-party data.
+### Urgency distribution
+
+| Urgency | Examples |
+|---|---:|
+| Low | 202 |
+| Medium | 288 |
+| High | 177 |
+| **Total** | **667** |
+
+### Human escalation distribution
+
+| Needs human | Examples |
+|---|---:|
+| True | 252 |
+| False | 415 |
+| **Total** | **667** |
+
+### Data format
+
+The training dataset uses conversational JSONL with system, user and assistant messages. Each assistant response contains a JSON object with `category`, `urgency` and `needs_human`.
+
+### Data quality
+
+- All 667 training records contain parseable JSON answers.
+- No exact duplicate training messages were detected after normalising case and whitespace.
+- No exact train-test message overlap was detected using the same normalisation.
+- The system prompt is consistent across all training records.
+- Semantic similarity between examples was not assessed.
+
+### Data sources and licensing
+
+The project uses course-provided datasets and team-generated data, subject to their respective usage permissions. The exact source contributions and labelling review procedure remain undocumented. Third-party data must not be redistributed without permission.
+
+### Dataset limitations
+
+The supplied test dataset contains customer messages but not ground-truth answer labels. Independent reproduction of the reported evaluation requires access to the corresponding labelled test dataset.
 
 ## Training
 
 ### Method and justification
 
-**Chosen method:** LoRA (Low-Rank Adaptation).
+**Chosen method:** LoRA (Low-Rank Adaptation), as confirmed by the team for its final model.
 
-The following is a suggested technical rationale for the team's choice; confirm it against the actual training decision before submission.
-
-| Method | Advantages | Trade-offs | Used? |
+| Method | Advantages | Trade-offs | Used for final model? |
 |---|---|---|---|
 | Full fine-tuning | Updates all model parameters | Higher GPU memory and storage requirements | No |
-| LoRA | Trains a small adapter; easier to store and share | Requires a compatible base model | Yes, as reported |
-| QLoRA | Reduces base-weight memory during training using quantisation | Quantisation can affect behaviour and compatibility | TODO: confirm training quantisation |
+| LoRA | Trains a small adapter; easier to store and share | Requires a compatible base model | Yes |
+| QLoRA | Reduces base-weight memory during training through quantisation | Quantisation can affect behaviour and compatibility | No, according to the team's method confirmation |
 
-LoRA is appropriate for adapting a pretrained instruction-following model to a narrow classification and structured-output task without updating all base weights. The adapter-only export also reduces the amount of model data that needs to be distributed. The reported evaluation improvements support the usefulness of this adaptation, while reduced human escalation recall indicates that further data and evaluation work may be needed.
-
-**Base model:** `unsloth/Llama-3.1-8B-Instruct`. Its instruction-following design makes it a suitable candidate for structured triage. TODO: confirm the team's actual reasons for selecting it and any hardware, dataset or time constraints.
+LoRA is suitable for adapting a pretrained instruction-following model to a narrow classification and structured-output task without updating all base weights. The adapter-only export reduces the amount of model data that needs to be distributed. Llama 3.1 8B Instruct's instruction-following design makes it a suitable candidate for structured triage. These are technical justifications; the team's specific selection constraints have not been recorded.
 
 ### Settings
 
@@ -150,9 +190,9 @@ LoRA is appropriate for adapting a pretrained instruction-following model to a n
 |---|---|
 | Base model | `unsloth/Llama-3.1-8B-Instruct` |
 | Method | LoRA |
-| Quantisation during training | - |
+| Training quantisation | Not recorded |
 | Tool | Unsloth Studio |
-| Tool version | - |
+| Tool version | Not recorded |
 | Epochs | 3 |
 | Learning rate | 0.0001 (1e-4) |
 | LR scheduler | Cosine |
@@ -164,54 +204,123 @@ LoRA is appropriate for adapting a pretrained instruction-following model to a n
 | RS-LoRA | Enabled |
 | Weight decay | 0.02 |
 | Maximum sequence length | 512 |
-| Hardware | GPU model: NVIDIA L4 and VRAM : 22GB |
+| Hardware | NVIDIA L4; reported VRAM 22 GB |
 | Training time | 8 minutes 6 seconds |
 | Export method | LoRA Only |
 
-See `config/training_settings.json` for the recorded configuration. TODO: reconcile this table with the final configuration and original training settings screenshot.
+See [`config/training_settings.json`](config/training_settings.json) for the recorded configuration. The values above are team-reported; final-run evidence should be checked against them.
+
+
 
 ### Training curves
 
-| Training loss | Evaluation loss |
+| Training Loss | Evaluation Loss |
 |---|---|
-| ![Training loss](assets/train_loss.png) | ![Evaluation loss](assets/eval_loss.png) |
+| ![Training loss](assets/train_loss.png) | ![Evaluation loss](assets/eval_loss.jpeg) |
 
-TODO: ensure both images use the actual filenames and describe the observed loss trends, including any signs of overfitting. No interpretation is provided until the actual curves are reviewed.
+| Gradient Norm | Learning Rate |
+|---|---|
+| ![Gradient norm](assets/gradient_norm.png) | ![Learning rate](assets/learning_rate.png) |
+
+The recorded training loss decreases rapidly during
+the early training stages and gradually stabilises
+near zero, with an average loss of 0.0228.
+
+The gradient norm decreases and becomes more stable
+during the later stages of training.
+
+The learning rate follows a cosine decay schedule,
+gradually decreasing towards zero.
+
+The evaluation loss shows an overall decrease with
+some fluctuations.
+
+The available evaluation and training graphs have
+different recorded step counts. Their association
+with the final published checkpoint requires
+verification.
+
+
+
 
 ### Reproduce
 
-1. Obtain the datasets and original system prompt from `data/`.
-2. Use the same preparation scripts and dataset splits as the original run. TODO: specify actual script names and commands.
-3. In Unsloth Studio, select the stated base model and configure LoRA with the settings above and the remaining verified parameters.
-4. Train for three epochs and select the checkpoint used for the reported leaderboard results. TODO: record the exact run and checkpoint.
-5. Export using LoRA Only and evaluate with the original evaluation configuration.
+1. Obtain the published `data/train.jsonl` containing
+   all 667 training examples and the original system prompt.
+
+2. The `scripts/prepare_data.py` script prepares 207 examples
+   from `data/train_raw.jsonl` and `data/data_starter.csv`.
+   It represents the initial data preparation process,
+   not the complete final training dataset.
+
+3. In Unsloth Studio, select
+   `unsloth/Llama-3.1-8B-Instruct` as the base model.
+
+4. Upload the final `data/train.jsonl` dataset and configure
+   LoRA using the documented training settings.
+
+5. Train for three epochs and select the intended checkpoint.
+
+6. Export the trained model using LoRA Only.
+
+7. Evaluate the base and fine-tuned models using the same
+   labelled test dataset and inference settings.
+
 
 ## Evaluation
 
-Use the same held-out examples, system prompt and inference settings for the untuned base model and fine-tuned adapter. The course evaluation script is `scripts/auto_eval.py`.
+The model was evaluated on a customer-message triage task, comparing the original Llama 3.1 8B Instruct model with the LoRA fine-tuned adapter. See [Results](#results) for the reported metrics and comparison chart.
+
+### Evaluation metrics
+
+| Metric | Interpretation |
+|---|---|
+| Overall score | Reported leaderboard score; verify whether it is the exact-match rate for all three fields |
+| Category accuracy | Proportion of correctly classified categories |
+| Urgency accuracy | Proportion of correctly predicted urgency levels |
+| Needs human recall | Proportion of cases requiring human intervention that are correctly identified |
+| JSON compliance | Proportion of responses meeting the JSON-only requirement |
+| Hard examples | Reported score on challenging cases |
+
+### Evaluation procedure
+
+The supplied [`scripts/auto_eval.py`](scripts/auto_eval.py) supports Ollama or an OpenAI-compatible API endpoint. It sends test messages to the model with a system prompt, collects responses and scores them against expected labels using `score.py`. It uses temperature 0 for generation. Inspect the supported options with:
 
 ```bash
 python scripts/auto_eval.py --help
 ```
 
-TODO: replace this help-only command with the actual evaluation commands and document the model backend, dataset path, output paths and metric definitions. Do not include API keys or private server addresses.
+The following is an example command template for a compatible endpoint, not a record of the original evaluation command. It requires a separately obtained labelled test dataset and a running model endpoint:
 
-The manually recorded score summaries are located in `results/base_model/report.json` and `results/fine_tuned_model/report.json`. TODO: include the original reports and individual predictions generated by the evaluation process, if available, and confirm file paths.
+```bash
+python scripts/auto_eval.py --test /path/to/labelled_test.jsonl \
+  --openai-url http://localhost:8000/v1 --model YOUR_SERVED_MODEL \
+  --system data/system_prompt.txt --out results/reproduction
+```
 
-**Error analysis**
+Evaluate the base and fine-tuned models separately with the same labelled dataset, prompt and comparable inference settings. Do not publish credentials or private server addresses. The original evaluation command has not been recorded.
 
-| Message | Expected | Predicted | Why |
-|---|---|---|---|
-| TODO: actual misclassified example | TODO | TODO | TODO: analysis based on the prediction |
+The manually recorded score summaries are available in:
 
-The aggregate recall decline warrants reviewing false negatives where the correct `needs_human` label is `true` but the prediction fails to escalate. Individual prediction records are needed to establish the specific failure patterns.
+- [`results/base_model/report.json`](results/base_model/report.json)
+- [`results/fine_tuned_model/report.json`](results/fine_tuned_model/report.json)
+
+### Error analysis
+
+The fine-tuned model demonstrates improvements in category classification, urgency prediction, structured JSON generation and performance on challenging examples. However, human escalation recall decreased from 95% to 87%, indicating a higher reported proportion of missed cases requiring human intervention.
+
+Potential improvements include expanding the diversity of escalation examples, reviewing ambiguous messages and difficult cases, and analysing false negatives. Human review should remain in place for critical customer-service cases.
+
+### Evaluation limitations
+
+The published test questions do not contain ground-truth answers. Original individual predictions are needed for case-level error analysis and the labelled test dataset is required for independent scoring. No specific misclassified example is claimed without those records. The reported results apply to the original evaluation dataset only.
 
 ## Repository structure
 
 ```text
 .
 ├── README.md
-├── LICENSE             # To be added
+├── LICENSE
 ├── .gitignore
 ├── requirements.txt
 ├── assets/             # Training graphs and comparison chart
@@ -221,8 +330,6 @@ The aggregate recall decline warrants reviewing false negatives where the correc
 ├── serving/            # Inference script
 └── results/            # Base and fine-tuned evaluation results
 ```
-
-TODO: confirm the structure and file paths against the final repository.
 
 ## Limitations
 
@@ -235,34 +342,31 @@ TODO: confirm the structure and file paths against the final repository.
 
 ## License
 
-- **Code:** TODO: choose MIT or Apache 2.0 with the team's agreement and add the `LICENSE` file.
-- **Model:** **Built with Llama**, based on `unsloth/Llama-3.1-8B-Instruct` and subject to the [Llama 3.1 Community License](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE) and applicable use policy. Ensure the published model name and notices comply with the base model licence.
-- **Data:** TODO: document the applicable data licences and permissions.
+- **Code:** [MIT License](LICENSE).
+- **Model:** Subject to the [Llama 3.1 Community License](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE) and applicable use policy.
+- **Data:** Class-provided datasets and team-generated data, subject to their respective permissions; the code licence does not automatically apply to all data.
+
+**Built with Llama.**
 
 ## Citation
 
 ```bibtex
 @misc{llama31_customer_triage_2026,
-  author = {TODO: team members},
+  author = {{Team 4-Flatters}},
   title  = {Llama 3.1 8B: Customer-Message Triage},
   year   = {2026},
-  url    = {https://github.com/YOUR_USERNAME/YOUR_REPOSITORY}
+  url    = {https://github.com/salahuddinburhan/Llama-3.1-8B-triage-4-Flatters}
 }
 ```
 
 ## Acknowledgements
 
-Unsloth Studio and the Meta Llama model authors. TODO: acknowledge the instructor, course and data contributors as appropriate.
+Unsloth Studio, the Meta Llama model authors, and the course instructor and data contributors.
 
 ## Authors
 
-TODO: insert the names and GitHub handles of all team members.
+Team 4-Flatters. Repository owner: [salahuddinburhan](https://github.com/salahuddinburhan). 
 
-## License
-
-- Code: MIT License.
-- Model: Llama 3.1 Community License.
-- Data: Class-provided datasets and team-generated data,
-  subject to their respective permissions.
-
-Built with Llama.
+Team members:
+- Munif Haikal
+- Salahuddin Burhan
