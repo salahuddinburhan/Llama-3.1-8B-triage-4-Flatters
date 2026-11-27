@@ -257,3 +257,12 @@ Unsloth Studio and the Meta Llama model authors. TODO: acknowledge the instructo
 ## Authors
 
 TODO: insert the names and GitHub handles of all team members.
+
+## License
+
+- Code: MIT License.
+- Model: Llama 3.1 Community License.
+- Data: Class-provided datasets and team-generated data,
+  subject to their respective permissions.
+
+Built with Llama.
